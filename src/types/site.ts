@@ -43,8 +43,8 @@ export const EXPERIENCE = {
     'Monitor and support website backends across four brands.',
     'Assist with website maintenance, troubleshooting and technical operations.',
     'Handle day-to-day IT executive responsibilities.',
+    'Search engine optimization (SEO) and website visibility improvements.',
   ],
-  nextFocus: 'Search engine optimization (SEO) and website visibility improvements.',
 } as const;
 
 /** Skills migrated from the Flutter SkillsSection — grouped the same way. */
