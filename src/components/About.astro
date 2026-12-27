@@ -67,7 +67,7 @@ const { withCerts = true } = Astro.props;
                   <span class="min-w-0">
                     <span class="block font-medium leading-snug">{cert.title}</span>
                     {cert.issuer && <span class="label-mono mt-2 block">{cert.issuer}</span>}
-                    <a href={cert.url} target="_blank" rel="noopener noreferrer" aria-label={`View certificate: ${cert.title} (opens in a new tab)`} class="mt-2 inline-block font-mono text-xs font-bold uppercase text-ultra underline decoration-vermilion decoration-2 underline-offset-4">View certificate ↗</a>
+                    <a href={cert.url} target="_blank" rel="noopener noreferrer" aria-label={`View certificate: ${cert.title} (opens in a new tab)`} class="mt-2 inline-block font-mono text-xs font-bold uppercase text-vermilion-deep underline decoration-vermilion-deep decoration-2 underline-offset-4 hover:text-ink hover:decoration-ink">View certificate ↗</a>
                   </span>
                 </li>
               ))}
