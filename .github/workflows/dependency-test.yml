@@ -1,50 +1,28 @@
-name: Dependency upgrade experiment
+name: Restore tested dependency manifests
 
 on:
   push:
     branches: [portfolio-dependency-test]
 
 permissions:
-  contents: read
-
-concurrency:
-  group: dependency-upgrade-experiment
-  cancel-in-progress: true
+  contents: write
+  actions: read
 
 jobs:
-  test:
+  restore:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - name: Check target package compatibility
-        run: |
-          npm view astro@7.5.3 engines --json
-          npm view @astrojs/netlify@8.3.0 peerDependencies engines --json
-          npm view @astrojs/check@latest peerDependencies engines version --json
-      - name: Install upgraded packages on runner only
-        run: |
-          npm install --save-exact astro@7.5.3 @astrojs/netlify@8.3.0
-          npm audit fix --ignore-scripts || true
-      - name: Type check
-        run: npm run check
-      - name: Production build
-        run: npm run build
-      - name: Dependency audit
-        if: always()
-        run: npm audit --json
-        continue-on-error: true
-      - name: Preserve tested manifests
-        if: success()
-        uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: tested-dependency-manifests
-          path: |
-            package.json
-            package-lock.json
-          retention-days: 7
+          run-id: '52067404486'
+          github-token: ${{ github.token }}
+      - name: Save exact tested manifests to experimental branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git diff --cached --quiet || git commit -m "Preserve exact dependency manifests from successful test"
+          git push origin HEAD:portfolio-dependency-test
