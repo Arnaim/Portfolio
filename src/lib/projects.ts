@@ -25,6 +25,19 @@ const asString = (v: unknown): string | undefined =>
 const asStringArray = (v: unknown): string[] | undefined =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '') : undefined;
 
+/** Only web URLs are allowed in external links and image sources. */
+const webUrl = (value: unknown): string | undefined => {
+  const text = asString(value);
+  if (!text) return undefined;
+  try {
+    const url = new URL(text);
+    if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+  } catch {
+    // An invalid URL should not appear as a link.
+  }
+  return undefined;
+};
+
 function normalize(raw: Record<string, unknown>, id: string, createTime: string): Project {
   const title = asString(raw.title) ?? 'Untitled Project';
   const explicitSlug = asString(raw.slug);
@@ -34,9 +47,9 @@ function normalize(raw: Record<string, unknown>, id: string, createTime: string)
     slug: explicitSlug ? slugify(explicitSlug) : slugify(title),
     title,
     description: asString(raw.description) ?? 'No description yet.',
-    imageUrl: asString(raw.imageUrl) ?? '',
-    githubUrl: asString(raw.githubUrl),
-    liveUrl: asString(raw.liveUrl),
+    imageUrl: webUrl(raw.imageUrl) ?? '',
+    githubUrl: webUrl(raw.githubUrl),
+    liveUrl: webUrl(raw.liveUrl),
     techStack: asStringArray(raw.techStack),
     category: asString(raw.category),
     featured: typeof raw.featured === 'boolean' ? raw.featured : undefined,
@@ -47,7 +60,7 @@ function normalize(raw: Record<string, unknown>, id: string, createTime: string)
     problem: asString(raw.problem),
     solution: asString(raw.solution),
     features: asStringArray(raw.features),
-    images: asStringArray(raw.images),
+    images: asStringArray(raw.images)?.map(webUrl).filter((url): url is string => Boolean(url)),
     longDescription: asString(raw.longDescription),
     challenges: asStringArray(raw.challenges),
     results: asStringArray(raw.results),
