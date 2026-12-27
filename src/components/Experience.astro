@@ -1,0 +1,40 @@
+---
+import { EXPERIENCE } from '../types/site';
+---
+
+<section id="experience" aria-labelledby="experience-heading" class="relative overflow-hidden border-b-2 border-ink py-20 md:py-28">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 select-none">
+    <div class="bg-dots-ink absolute right-[5%] top-8 h-20 w-36 opacity-15"></div>
+    <div class="mark-plus absolute bottom-8 left-[4%] h-5 w-5 text-vermilion/50"></div>
+  </div>
+  <div class="container-ed relative grid gap-12 md:grid-cols-12">
+    <div class="min-w-0 md:col-span-4">
+      <p class="label-mono">Professional experience</p>
+      <h2 id="experience-heading" class="mt-3 font-display text-big font-black uppercase">Experience<span aria-hidden="true" class="text-vermilion">.</span></h2>
+      <p class="mt-6 max-w-xs text-ink-soft">Supporting day-to-day IT and website operations across multiple brands.</p>
+    </div>
+    <div class="min-w-0 md:col-span-8">
+      <article class="border-2 border-ink bg-paper-deep p-6 shadow-block md:p-8">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink/20 pb-4">
+          <span class="font-mono text-sm font-bold uppercase text-ultra">{EXPERIENCE.employer}</span>
+          <span aria-hidden="true" class="h-px flex-1 bg-ink/30"></span>
+          <span class="label-mono">{EXPERIENCE.period}</span>
+        </div>
+        <h3 class="mt-5 font-display text-2xl font-black leading-tight md:text-3xl">{EXPERIENCE.role}</h3>
+        <ul class="mt-5 list-disc space-y-2 pl-5 text-ink-soft">
+          {EXPERIENCE.responsibilities.map((item) => <li>{item}</li>)}
+        </ul>
+        <div class="mt-6 border-t border-ink/20 pt-5">
+          <p class="label-mono">Websites supported</p>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {EXPERIENCE.brands.map((brand) => <li class="border border-ink/40 bg-paper px-3 py-1.5 text-sm font-medium">{brand}</li>)}
+          </ul>
+        </div>
+        <div class="mt-6 border-t border-ink/20 pt-5">
+          <p class="label-mono">Upcoming focus</p>
+          <p class="mt-2 text-ink-soft">{EXPERIENCE.nextFocus}</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
