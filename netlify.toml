@@ -6,7 +6,7 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "22"
+  NODE_VERSION = "24"
 
 # Long-cache immutable static assets (hashed filenames when applicable)
 [[headers]]
