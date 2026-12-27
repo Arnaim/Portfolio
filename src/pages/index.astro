@@ -63,6 +63,6 @@ const tickerItems = ['Flutter', 'AI Integration', 'Web', 'REST APIs', 'Firebase'
         name: p.title,
         url: `${SITE_URL}/projects/${p.slug}`,
       })),
-    })} />
+    }).replace(/</g, '\\u003c')} />
   )}
 </BaseLayout>
