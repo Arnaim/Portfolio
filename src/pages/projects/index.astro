@@ -12,6 +12,28 @@ try {
 } catch {
   loadError = true;
 }
+const query = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 120);
+const categoryKey = (category?: string) =>
+  category ? `category:${category.toLowerCase()}` : 'uncategorized';
+const categories = new Map<string, string>();
+for (const project of projects) {
+  const key = categoryKey(project.category);
+  if (!categories.has(key)) categories.set(key, project.category ?? 'Uncategorized');
+}
+const selected = Astro.url.searchParams.get('category') ?? '';
+const category = categories.has(selected) ? selected : '';
+const filtered = Boolean(query || category);
+if (filtered) Astro.response.headers.set('Cache-Control', 'no-store');
+
+const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+const visibleProjects = projects.filter((project) => {
+  if (category && categoryKey(project.category) !== category) return false;
+  const searchable = [
+    project.title, project.description, project.category, project.status,
+    ...(project.techStack ?? []),
+  ].filter(Boolean).join(' ').toLowerCase();
+  return terms.every((term) => searchable.includes(term));
+});
 ---
 
 <BaseLayout
@@ -50,5 +72,41 @@ try {
     </div>
   )}
 
-  <ProjectShowcase projects={projects} />
+  {!loadError && projects.length > 0 && (
+    <div class="container-ed pt-10 md:pt-14">
+      <form action="/projects" method="get" role="search" aria-label="Filter projects"
+        class="relative border-2 border-ink bg-paper-deep p-5 shadow-block md:p-7">
+        <p class="label-mono mb-5">Find a project — filter the index</p>
+        <div class="flex flex-wrap items-end gap-4">
+          <label class="min-w-0 flex-[2_1_15rem]">
+            <span class="label-mono mb-2 block">Search projects</span>
+            <input type="search" name="q" value={query} maxlength="120"
+              placeholder="Title, technology, keyword..."
+              class="w-full min-w-0 border-2 border-ink bg-paper px-4 py-3 text-base text-ink" />
+          </label>
+          {categories.size > 1 && (
+            <label class="min-w-0 flex-[1_1_11rem]">
+              <span class="label-mono mb-2 block">Category</span>
+              <select name="category" class="w-full border-2 border-ink bg-paper px-4 py-3 text-base text-ink">
+                <option value="" selected={!category}>All categories</option>
+                {Array.from(categories.entries()).sort((a, b) => a[1].localeCompare(b[1])).map(([key, label]) => (
+                  <option value={key} selected={category === key}>{label}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button type="submit"
+            class="border-2 border-ink bg-ultra px-6 py-3 font-mono text-sm font-bold uppercase tracking-wider text-paper">
+            Apply →
+          </button>
+          {filtered && <a href="/projects" class="px-2 py-3 font-mono text-sm font-bold underline underline-offset-4">Reset</a>}
+        </div>
+        <p class="mt-4 text-sm text-ink-soft" role="status">
+          Showing {visibleProjects.length} of {projects.length} projects
+        </p>
+      </form>
+    </div>
+  )}
+
+  <ProjectShowcase projects={visibleProjects} indexMode filtered={filtered} />
 </BaseLayout>
