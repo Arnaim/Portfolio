@@ -42,6 +42,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Homepage anchors should not be obscured by the sticky masthead. */
+#work, #about, #education, #skills {
+  scroll-margin-top: 5rem;
+}
+
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);
