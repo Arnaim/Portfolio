@@ -21,8 +21,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Dependency audit report
+        run: npm audit --json
+        continue-on-error: true
       - run: npm run check
       - run: npm run build
