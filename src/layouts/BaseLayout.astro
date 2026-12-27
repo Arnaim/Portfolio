@@ -103,7 +103,7 @@ const schemaBlocks = [personSchema, websiteSchema, ...jsonLd];
     <script>
       const els = document.querySelectorAll<HTMLElement>('.reveal');
       if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-        els.forEach((el) => el.classList.add('is-visible'));
+        // The base CSS is visible; no enhancement is needed.
       } else {
         const io = new IntersectionObserver(
           (entries) => {
@@ -116,7 +116,11 @@ const schemaBlocks = [personSchema, websiteSchema, ...jsonLd];
           },
           { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
         );
-        els.forEach((el) => io.observe(el));
+        els.forEach((el) => {
+          // Above-the-fold content should stay still on first paint.
+          if (el.getBoundingClientRect().top < window.innerHeight) return;
+          io.observe(el);
+        });
       }
     </script>
   </body>
