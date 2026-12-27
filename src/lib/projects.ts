@@ -25,6 +25,19 @@ const asString = (v: unknown): string | undefined =>
 const asStringArray = (v: unknown): string[] | undefined =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '') : undefined;
 
+/** Only web URLs are allowed in external links and image sources. */
+const webUrl = (value: unknown): string | undefined => {
+  const text = asString(value);
+  if (!text) return undefined;
+  try {
+    const url = new URL(text);
+    if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+  } catch {
+    // An invalid URL should not appear as a link.
+  }
+  return undefined;
+};
+
 function normalize(raw: Record<string, unknown>, id: string, createTime: string): Project {
   const title = asString(raw.title) ?? 'Untitled Project';
   const explicitSlug = asString(raw.slug);
@@ -34,20 +47,20 @@ function normalize(raw: Record<string, unknown>, id: string, createTime: string)
     slug: explicitSlug ? slugify(explicitSlug) : slugify(title),
     title,
     description: asString(raw.description) ?? 'No description yet.',
-    imageUrl: asString(raw.imageUrl) ?? '',
-    githubUrl: asString(raw.githubUrl),
-    liveUrl: asString(raw.liveUrl),
+    imageUrl: webUrl(raw.imageUrl) ?? '',
+    githubUrl: webUrl(raw.githubUrl),
+    liveUrl: webUrl(raw.liveUrl),
     techStack: asStringArray(raw.techStack),
     category: asString(raw.category),
     featured: typeof raw.featured === 'boolean' ? raw.featured : undefined,
-    order: typeof raw.order === 'number' ? raw.order : undefined,
+    order: typeof raw.order === 'number' && Number.isFinite(raw.order) ? raw.order : undefined,
     year: asString(raw.year),
     status: asString(raw.status),
     role: asString(raw.role),
     problem: asString(raw.problem),
     solution: asString(raw.solution),
     features: asStringArray(raw.features),
-    images: asStringArray(raw.images),
+    images: asStringArray(raw.images)?.map(webUrl).filter((url): url is string => Boolean(url)),
     longDescription: asString(raw.longDescription),
     challenges: asStringArray(raw.challenges),
     results: asStringArray(raw.results),
@@ -69,17 +82,14 @@ export async function getProjects(): Promise<Project[]> {
   const projects = docs.map((d) => normalize(d.fields, d.id, d.createTime));
 
   return projects.sort((a, b) => {
-    if (a.order !== undefined && b.order !== undefined && a.order !== b.order) {
-      return a.order - b.order;
-    }
-    if (a.order !== undefined) return -1;
-    if (b.order !== undefined) return 1;
-    if (a.featured !== undefined && b.featured !== undefined && a.featured !== b.featured) {
-      return a.featured ? -1 : 1;
-    }
-    if (a.featured !== undefined) return a.featured ? -1 : 1;
-    if (b.featured !== undefined) return b.featured ? 1 : -1;
-    return b.createdAt.localeCompare(a.createdAt);
+    const orderA = a.order ?? Infinity;
+    const orderB = b.order ?? Infinity;
+    if (orderA !== orderB) return orderA < orderB ? -1 : 1;
+
+    const featuredDifference = Number(b.featured === true) - Number(a.featured === true);
+    if (featuredDifference !== 0) return featuredDifference;
+
+    return b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id);
   });
 }
 

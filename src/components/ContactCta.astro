@@ -3,7 +3,7 @@
 import { SITE } from '../types/site';
 ---
 
-<section id="contact" aria-labelledby="contact-heading" class="relative overflow-hidden border-t-2 border-ink bg-vermilion text-paper">
+<section id="contact" aria-labelledby="contact-heading" class="relative overflow-hidden border-t-2 border-ink bg-vermilion-deep text-paper">
   <!-- Decorative composition (hidden from AT) -->
   <div aria-hidden="true" class="pointer-events-none absolute inset-0 select-none">
     <!-- outlined circles, top right -->
@@ -19,11 +19,11 @@ import { SITE } from '../types/site';
     </svg>
   </div>
   <div class="container-ed relative py-20 md:py-28">
-    <p class="label-mono !text-paper/70">05 — Contact</p>
+    <p class="label-mono !text-paper">05 — Contact</p>
     <h2 id="contact-heading" class="mt-3 max-w-4xl font-display text-huge font-black uppercase">
       Let's make something<span aria-hidden="true">.</span>
     </h2>
-    <p class="mt-6 max-w-xl text-lg text-paper/85">
+    <p class="mt-6 max-w-xl text-lg text-paper">
       Got a project in mind, or just want to say hi? The inbox is open.
     </p>
 
@@ -32,7 +32,7 @@ import { SITE } from '../types/site';
         href={`mailto:${SITE.email}`}
         target="_blank"
         rel="noopener noreferrer"
-        class="border-2 border-paper bg-paper px-7 py-4 font-mono text-sm font-bold tracking-widest text-ink uppercase shadow-block !shadow-[6px_6px_0_0_#1c1a17] hover:-translate-x-0.5 hover:-translate-y-0.5"
+        class="max-w-full break-all border-2 border-paper bg-paper px-7 py-4 font-mono text-sm font-bold tracking-widest text-ink uppercase shadow-block !shadow-[6px_6px_0_0_#1c1a17] hover:-translate-x-0.5 hover:-translate-y-0.5"
       >
         {SITE.email}
       </a>

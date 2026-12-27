@@ -23,7 +23,8 @@ interface Props {
 const { title, description, path, ogImage = '/og-image.png', ogType = 'website', jsonLd = [] } = Astro.props;
 
 const canonical = absoluteUrl(path);
-const resolvedOgImage = ogImage.startsWith('http') ? ogImage : absoluteUrl(ogImage);
+const resolvedOgImage = /^https?:\/\//i.test(ogImage) ? ogImage : absoluteUrl(ogImage);
+const imageAlt = ogImage === '/og-image.png' ? `${SITE.name} — portfolio` : title;
 
 const personSchema = {
   '@context': 'https://schema.org',
@@ -65,7 +66,7 @@ const schemaBlocks = [personSchema, websiteSchema, ...jsonLd];
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={resolvedOgImage} />
-    <meta property="og:image:alt" content={`${SITE.name} — portfolio`} />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter / X -->
@@ -73,6 +74,7 @@ const schemaBlocks = [personSchema, websiteSchema, ...jsonLd];
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={resolvedOgImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap.xml" />
@@ -85,7 +87,7 @@ const schemaBlocks = [personSchema, websiteSchema, ...jsonLd];
       href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap"
     />
 
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(schemaBlocks)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schemaBlocks).replace(/</g, "\\u003c")} />
   </head>
   <body>
     <a
@@ -95,7 +97,7 @@ const schemaBlocks = [personSchema, websiteSchema, ...jsonLd];
       Skip to content
     </a>
     <Navigation currentPath={Astro.url.pathname} />
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />
@@ -103,7 +105,7 @@ const schemaBlocks = [personSchema, websiteSchema, ...jsonLd];
     <script>
       const els = document.querySelectorAll<HTMLElement>('.reveal');
       if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-        els.forEach((el) => el.classList.add('is-visible'));
+        // The base CSS is visible; no enhancement is needed.
       } else {
         const io = new IntersectionObserver(
           (entries) => {
@@ -116,7 +118,11 @@ const schemaBlocks = [personSchema, websiteSchema, ...jsonLd];
           },
           { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
         );
-        els.forEach((el) => io.observe(el));
+        els.forEach((el) => {
+          // Above-the-fold content should stay still on first paint.
+          if (el.getBoundingClientRect().top < window.innerHeight) return;
+          io.observe(el);
+        });
       }
     </script>
   </body>

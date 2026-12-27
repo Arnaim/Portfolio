@@ -19,11 +19,10 @@ const STATIC_ROUTES: { path: string; changefreq: string; priority: string }[] = 
   { path: '/contact', changefreq: 'monthly', priority: '0.6' },
 ];
 
-function urlEntry(loc: string, changefreq: string, priority: string, lastmod?: string): string {
+function urlEntry(loc: string, changefreq: string, priority: string): string {
   return [
     '  <url>',
-    `    <loc>${loc}</loc>`,
-    lastmod ? `    <lastmod>${lastmod}</lastmod>` : null,
+    `    <loc>${loc.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</loc>`,
     `    <changefreq>${changefreq}</changefreq>`,
     `    <priority>${priority}</priority>`,
     '  </url>',
@@ -39,19 +38,23 @@ export const GET: APIRoute = async () => {
     urls.push(urlEntry(`${SITE_URL}${r.path}`, r.changefreq, r.priority));
   }
 
+  let complete = true;
   try {
     const projects = await getProjects();
+    const slugs = new Set<string>();
     for (const p of projects) {
+      if (slugs.has(p.slug)) continue;
+      slugs.add(p.slug);
       urls.push(
         urlEntry(
           `${SITE_URL}/projects/${p.slug}`,
           'monthly',
           '0.8',
-          p.createdAt.slice(0, 10), // Firestore createTime → YYYY-MM-DD
         ),
       );
     }
   } catch {
+    complete = false;
     // Static routes above remain valid even if Firestore is unreachable.
   }
 
@@ -63,7 +66,7 @@ ${urls.join('\n')}
   return new Response(xml, {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
+      'Cache-Control': complete ? 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400' : 'no-store',
     },
   });
 };

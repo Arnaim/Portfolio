@@ -63,6 +63,7 @@ const schema = {
             type="text"
             required
             autocomplete="name"
+            maxlength="200"
             class="mt-2 w-full border-2 border-ink bg-paper px-4 py-3 focus:bg-white"
           />
         </div>
@@ -75,6 +76,7 @@ const schema = {
             type="email"
             required
             autocomplete="email"
+            maxlength="320"
             class="mt-2 w-full border-2 border-ink bg-paper px-4 py-3 focus:bg-white"
           />
         </div>
@@ -86,18 +88,19 @@ const schema = {
             name="message"
             required
             rows="6"
+            maxlength="5000"
             class="mt-2 w-full border-2 border-ink bg-paper px-4 py-3 focus:bg-white"></textarea>
         </div>
 
         <button
           type="submit"
-          class="border-2 border-ink bg-vermilion px-8 py-4 font-mono text-sm font-bold tracking-widest text-paper uppercase shadow-block transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+          class="border-2 border-ink bg-vermilion-deep px-8 py-4 font-mono text-sm font-bold tracking-widest text-paper uppercase shadow-block transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
         >
           Send message →
         </button>
 
         <p id="form-note" class="text-sm text-ink-soft">
-          Goes straight to my inbox. I usually reply within a day.
+          Your message is sent through this website. You can also contact me directly by email.
         </p>
       </form>
 

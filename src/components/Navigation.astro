@@ -20,8 +20,8 @@ const links = [
 
 const isActive = (href: string) => {
   const bare = href.split('#')[0] || '/';
-  if (bare === '/') return currentPath === '/';
-  return currentPath.startsWith(bare);
+  if (href.includes('#')) return false;
+  return currentPath === bare || currentPath.startsWith(`${bare}/`);
 };
 ---
 
@@ -33,11 +33,11 @@ const isActive = (href: string) => {
       aria-label={`${SITE.name} — home`}
     >
       NRA<span aria-hidden="true" class="text-vermilion">.</span>
-      <span class="label-mono ml-2 hidden sm:inline">/ {SITE.name}</span>
+      <span class="label-mono ml-2 hidden xl:inline">/ {SITE.name}</span>
     </a>
 
     <!-- Desktop links -->
-    <ul class="hidden items-center gap-6 md:flex">
+    <ul class="hidden items-center gap-6 lg:flex">
       {
         links.map(({ href, label }) => (
           <li>
@@ -65,19 +65,19 @@ const isActive = (href: string) => {
     </ul>
 
     <!-- Mobile menu: native <details>, no JS -->
-    <details class="group relative md:hidden">
+    <details class="group relative lg:hidden" data-mobile-nav>
       <summary
         class="label-mono flex cursor-pointer list-none items-center gap-2 border-2 border-ink px-3 py-2 select-none"
-        aria-label="Open menu"
+        aria-label="Navigation menu"
       >
         Menu
         <span aria-hidden="true" class="transition-transform group-open:rotate-45">+</span>
       </summary>
-      <ul class="absolute right-0 mt-2 w-48 border-2 border-ink bg-paper shadow-block">
+      <ul class="absolute right-0 mt-2 w-[min(16rem,calc(100vw-2.5rem))] border-2 border-ink bg-paper shadow-block">
         {
           links.map(({ href, label }) => (
             <li class="border-b border-ink/15 last:border-b-0">
-              <a href={href} class="label-mono block px-4 py-3 hover:bg-paper-deep" aria-current={isActive(href) ? 'page' : undefined}>
+              <a href={href} class="label-mono block px-4 py-3 hover:bg-paper-deep aria-[current=page]:bg-ultra-soft aria-[current=page]:text-ultra" aria-current={isActive(href) ? 'page' : undefined}>
                 {label}
               </a>
             </li>
@@ -97,8 +97,25 @@ const isActive = (href: string) => {
   // Close the mobile menu when a link is chosen. Cross-page navigation resets
   // the <details> anyway, but same-page anchors (e.g. /#work from the homepage)
   // don't reload — without this the open menu would cover the target section.
-  const menu = document.querySelector('header details');
-  menu?.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('a')) menu.removeAttribute('open');
-  });
+  const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+  if (menu) {
+    const summary = menu.querySelector('summary');
+    menu.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) menu.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        summary?.focus();
+      }
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    });
+    matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+      if (event.matches) menu.open = false;
+    });
+  }
 </script>

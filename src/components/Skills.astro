@@ -6,7 +6,7 @@
 import { SKILLS } from '../types/site';
 ---
 
-<section aria-labelledby="skills-heading" class="relative overflow-hidden border-y-2 border-ink bg-ultra-soft/30 py-20 md:py-28">
+<section id="skills" aria-labelledby="skills-heading" class="relative overflow-hidden border-y-2 border-ink bg-ultra-soft/30 py-20 md:py-28">
   <!-- Decorative composition (hidden from AT) -->
   <div aria-hidden="true" class="pointer-events-none absolute inset-0 select-none">
     <!-- circle outline, top right -->
@@ -27,21 +27,22 @@ import { SKILLS } from '../types/site';
       <p class="mt-6 max-w-xs text-ink-soft">
         Languages, frameworks and systems I use to take software from idea to release.
       </p>
+      <a href="/projects" class="mt-6 inline-block font-mono text-xs font-bold uppercase underline decoration-ultra decoration-2 underline-offset-4">See them in practice →</a>
     </div>
 
     <div class="md:col-span-8">
       {
         SKILLS.map((group, gi) => (
-          <div class="border-t-2 border-ink py-7 last:border-b-2">
-            <div class="flex items-baseline gap-5">
+          <div class="grid gap-4 border-t-2 border-ink py-7 last:border-b-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] sm:items-start">
+            <div class="flex items-baseline gap-3">
               <span aria-hidden="true" class="font-display text-3xl font-black text-vermilion">
                 {String(gi + 1).padStart(2, '0')}
               </span>
-              <h3 class="font-mono text-sm font-bold tracking-[0.2em] uppercase">{group.group}</h3>
+              <h3 class="font-mono text-sm font-bold tracking-wider uppercase">{group.group}</h3>
             </div>
-            <ul class="mt-4 flex flex-wrap gap-2.5">
+            <ul class="flex flex-wrap gap-2.5">
               {group.items.map((item) => (
-                <li class="border border-ink/60 px-3 py-1.5 font-mono text-xs tracking-wide">
+                <li class="border border-ink/60 bg-paper px-3 py-1.5 font-mono text-xs leading-relaxed tracking-wide">
                   {item}
                 </li>
               ))}

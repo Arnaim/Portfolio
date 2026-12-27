@@ -11,23 +11,39 @@ export const SITE = {
   cvPath: '/Naimur_Rahman_Arnab_CV.pdf',
   domain: 'naimurrahmanportfolio.netlify.app',
   description:
-    'I build Flutter apps end to end, from the data model to the interface, with AI experiments and web work on the side.',
+    'Software developer and IT Executive at TrustBD, working with Flutter apps, AI experiments and website operations.',
 } as const;
 
 export const ABOUT = {
   heading: 'A developer who ships',
   paragraphs: [
     "I'm a Computer Science graduate and I build apps with Flutter. I care about clean architecture, mostly because I've had to maintain the messy kind.",
-    'Day to day that means REST API integration, state management and UI work. I learn best by shipping: most of what I know came from building small projects and fixing them when they break.',
+    'I currently work at TrustBD as an IT Executive, supporting website backends and day-to-day IT operations across multiple brands. My software development interests include REST API integration, state management and UI work.',
     "Right now I'm working on my thesis in machine learning. My CV has the full rundown of projects, skills and experience.",
   ],
   certs: [
-    { title: 'Supervised Machine Learning: Regression & Classification', issuer: 'Coursera' },
-    { title: 'Advanced Learning Algorithms', issuer: 'Coursera' },
-    { title: 'App Development with Flutter', issuer: 'Ostad' },
-    { title: 'ICPC Asia Dhaka Regional Contest (Contestant)', issuer: '2021' },
-    { title: 'ICPC Asia Dhaka Regional Contest (Contestant)', issuer: '2023' },
-    { title: 'NASA Space Apps Challenge (Participant)', issuer: '2024' },
+    { title: "Supervised Machine Learning: Regression & Classification", issuer: "Coursera", url: 'https://drive.google.com/file/d/1AxBZZzSQyLYiOTWXIx35EPBxZb-YZpxj/view' },
+    { title: "Advanced Learning Algorithms", issuer: "Coursera", url: 'https://drive.google.com/file/d/1TIapgUSoSlQs1wSStR-G1ZbDZ1nBFmVu/view' },
+    { title: "App Development with Flutter — Completion", issuer: "Ostad", url: 'https://drive.google.com/file/d/1zDHIbB6n7D2CEf8mj5XmjjymQKq-gtzm/view' },
+    { title: "App Development with Flutter — Assessment", issuer: "Ostad", url: 'https://drive.google.com/file/d/1BfdLL0pi5dbd_RR2s9dKslipWcu47wp4/view' },
+    { title: "ICPC Asia Dhaka Regional Site Online Preliminary Contest", issuer: "2021 contest · held in 2022", url: 'https://drive.google.com/file/d/1BUGypPl9X8628LsXymbJgrlzUSG8pFfc/view' },
+    { title: "ICPC Asia Dhaka Regional Site Online Preliminary Contest — Honorable Mention", issuer: "2023", url: 'https://drive.google.com/file/d/1ahi-PhFC5K4GQ77izBjjHXdpYBMzZrlQ/view' },
+    { title: "NASA International Space Apps Challenge — Galactic Problem Solver", issuer: "2024", url: 'https://drive.google.com/file/d/1SpQTDHT890mBtwmveh333EvxTVTVn14C/view' },
+    { title: "Brainstorming", issuer: "", url: 'https://drive.google.com/file/d/1kH_azespxSyBMksgp7a5gz17wzvrol9c/view' },
+  ],
+} as const;
+
+/** Current professional experience. */
+export const EXPERIENCE = {
+  employer: 'TrustBD',
+  role: 'IT Executive & Website Support',
+  period: 'December 2026 – Present',
+  brands: ['Guerniss', 'MY SKIN', 'Guerniss Raw', 'Angels Studio'],
+  responsibilities: [
+    'Monitor and support website backends across four brands.',
+    'Assist with website maintenance, troubleshooting and technical operations.',
+    'Handle day-to-day IT executive responsibilities.',
+    'Search engine optimization (SEO) and website visibility improvements.',
   ],
 } as const;
 

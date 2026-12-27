@@ -36,21 +36,20 @@ import { SITE, HERO } from '../types/site';
     <div class="absolute bottom-[34%] left-[-14px] h-8 w-16 rounded-l-full border-[3px] border-ink/30 bg-paper md:left-[-20px]"></div>
   </div>
 
-  <div class="container-ed relative pt-16 pb-20 md:pt-24 md:pb-28">
+  <div class="container-ed relative pt-12 pb-16 sm:pt-16 sm:pb-20 md:pt-24 md:pb-28">
     <p class="label-mono flex items-center gap-3">
       <span aria-hidden="true" class="inline-block h-3 w-3 bg-vermilion"></span>
       {HERO.index} · {SITE.roleLong}
     </p>
 
-    <h1 id="hero-name" class="mt-8 font-display font-black uppercase" aria-label={SITE.name}>
+    <h1 id="hero-name" class="hero-title mt-8 font-display font-black uppercase" aria-label={SITE.name}>
       {
         SITE.nameParts.map((part, i) => (
           <span
             class:list={[
               'block leading-[0.92] tracking-tight',
-              i === 0 && 'text-mega',
-              i === 1 && 'text-mega text-outline',
-              i === 2 && 'text-mega text-vermilion',
+              i === 1 && 'text-outline',
+              i === 2 && 'text-vermilion',
             ]}
           >
             {part}
@@ -59,27 +58,25 @@ import { SITE, HERO } from '../types/site';
       }
     </h1>
 
-    <div class="mt-10 grid gap-8 md:grid-cols-[auto_1fr] md:items-end md:gap-16">
+    <div class="mt-10 grid gap-6 border-t-2 border-ink/20 pt-6 md:grid-cols-[auto_1fr] md:items-end md:gap-16 md:pt-8">
       <p class="max-w-md font-display text-big font-bold uppercase">
         {HERO.lineTop} <span aria-hidden="true" class="text-ultra">×</span> developer
       </p>
-      <div class="max-w-xl">
+      <div class="max-w-xl md:border-l-2 md:border-ultra md:pl-6">
         <p class="text-lg text-ink-soft">{HERO.intro}</p>
         <div class="mt-6 flex flex-wrap items-center gap-4">
           <a
             href="#work"
-            class="border-2 border-ink bg-vermilion px-6 py-3 font-mono text-sm font-bold tracking-widest uppercase text-paper shadow-block transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-block-vermilion"
+            class="border-2 border-ink bg-vermilion-deep px-6 py-3 font-mono text-sm font-bold tracking-widest uppercase text-paper shadow-block transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-block-vermilion"
           >
-            See the work
+            See the work ↗
           </a>
           <a
             href={SITE.cvPath}
-            target="_blank"
-            rel="noopener noreferrer"
             download
             class="border-2 border-ink bg-paper px-6 py-3 font-mono text-sm font-bold tracking-widest uppercase shadow-block transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
           >
-            CV ↓
+            Download CV ↓
           </a>
         </div>
       </div>

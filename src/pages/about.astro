@@ -3,13 +3,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import About from '../components/About.astro';
 import Skills from '../components/Skills.astro';
+import Education from '../components/Education.astro';
+import Experience from '../components/Experience.astro';
 import ContactCta from '../components/ContactCta.astro';
 import { SITE } from '../types/site';
 ---
 
 <BaseLayout
   title={`About — ${SITE.name}`}
-  description={`Background, certificates and how I work. Computer Science grad, Flutter developer, ML thesis in progress.`}
+  description={`Professional experience at TrustBD, background, certificates and how I work. Computer Science graduate and Flutter developer.`}
   path="/about"
   ogType="profile"
 >
@@ -32,7 +34,8 @@ import { SITE } from '../types/site';
   </section>
 
   <About withCerts />
-
+  <Experience />
+  <Education />
   <Skills />
   <ContactCta />
 </BaseLayout>

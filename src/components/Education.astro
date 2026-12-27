@@ -30,7 +30,13 @@ import { EDUCATION } from '../types/site';
     </div>
 
     <div class="md:col-span-8">
-      <div class="border-t-2 border-ink pt-6">
+      <div class="relative border-2 border-ink bg-paper-deep p-6 shadow-block md:p-8">
+        <div class="mb-5 flex flex-wrap items-center gap-3 border-b border-ink/20 pb-4">
+          <span aria-hidden="true" class="h-3 w-3 shrink-0 rounded-full bg-ultra"></span>
+          <span class="label-mono">{EDUCATION.years}</span>
+          <span aria-hidden="true" class="h-px flex-1 bg-ink/30"></span>
+          <span class="label-mono">{EDUCATION.universityShort}</span>
+        </div>
         <h3 class="max-w-2xl font-display text-2xl font-black leading-tight md:text-3xl">
           {EDUCATION.degree}
         </h3>
@@ -41,12 +47,12 @@ import { EDUCATION } from '../types/site';
 
         <dl class="mt-8 grid gap-x-10 gap-y-6 border-t border-ink/20 pt-6 sm:grid-cols-2">
           <div>
-            <dt class="label-mono">Years</dt>
-            <dd class="mt-1 font-display text-lg font-bold">{EDUCATION.years}</dd>
+            <dt class="label-mono">Institution</dt>
+            <dd class="mt-1 font-display text-lg font-bold">{EDUCATION.universityShort}</dd>
           </div>
           <div>
             <dt class="label-mono">CGPA</dt>
-            <dd class="mt-1 font-display text-lg font-bold">{EDUCATION.cgpa}</dd>
+            <dd class="mt-1 font-display text-2xl font-black text-ultra">{EDUCATION.cgpa}</dd>
           </div>
         </dl>
       </div>

@@ -22,11 +22,11 @@ const { withCerts = true } = Astro.props;
   <div class="container-ed relative grid gap-14 py-20 md:grid-cols-12 md:py-28">
     <!-- Portrait block: circular avatar, fixed size (source is near-square, so a
          circle crops it cleanly without the upscale blur the 4/5 frame caused) -->
-    <div class="md:col-span-4">
-      <div class="relative w-fit">
+    <div class="min-w-0 md:col-span-4">
+      <div class="relative mx-auto w-fit max-w-full md:mx-0">
         <div aria-hidden="true" class="absolute -top-3 -left-3 h-20 w-20 rounded-full bg-vermilion"></div>
         <div aria-hidden="true" class="absolute -right-3 -bottom-3 h-14 w-14 rounded-full border-[4px] border-ultra"></div>
-        <div class="relative h-56 w-56 overflow-hidden rounded-full border-2 border-ink bg-paper-deep shadow-block md:h-64 md:w-64">
+        <div class="relative aspect-square w-56 max-w-full overflow-hidden rounded-full border-2 border-ink bg-paper-deep shadow-block lg:w-64">
           <img
             src="/profile.jpeg"
             alt={`Portrait of ${SITE.name}`}
@@ -37,7 +37,7 @@ const { withCerts = true } = Astro.props;
             class="h-full w-full rounded-full object-cover"
           />
         </div>
-        <p class="label-mono mt-4">{SITE.name} — Dhaka, Bangladesh</p>
+        <p class="label-mono mt-5 max-w-64">{SITE.name} — Dhaka, Bangladesh</p>
       </div>
     </div>
 
@@ -51,18 +51,23 @@ const { withCerts = true } = Astro.props;
       <div class="mt-8 max-w-prose space-y-5 text-lg text-ink-soft">
         {ABOUT.paragraphs.map((para) => <p>{para}</p>)}
       </div>
+      <div class="mt-7 flex flex-wrap gap-4">
+        <a href={SITE.cvPath} download class="border-2 border-ink bg-paper px-4 py-2 font-mono text-xs font-bold uppercase shadow-block hover:bg-ultra-soft">Download CV ↓</a>
+        <a href="/projects" class="px-3 py-2 font-mono text-xs font-bold uppercase underline decoration-vermilion decoration-2 underline-offset-4">Explore my work →</a>
+      </div>
 
       {
         withCerts && (
           <div class="mt-12">
-            <p class="label-mono mb-5">Certificates & honors</p>
+            <h3 class="mb-5 border-t-2 border-ink pt-5 font-display text-xl font-black uppercase">Certificates & honors<span class="text-vermilion" aria-hidden="true">.</span></h3>
             <ul class="grid gap-x-10 gap-y-3 sm:grid-cols-2">
-              {ABOUT.certs.map((cert) => (
-                <li class="flex items-baseline gap-3 border-b border-ink/20 pb-2">
-                  <span aria-hidden="true" class="mt-1 inline-block h-2.5 w-2.5 shrink-0 bg-vermilion" />
-                  <span>
-                    {cert.title}
-                    <span class="label-mono ml-2">{cert.issuer}</span>
+              {ABOUT.certs.map((cert, i) => (
+                <li class="flex items-start gap-3 border-b border-ink/20 pb-3">
+                  <span aria-hidden="true" class="shrink-0 font-mono text-xs font-bold text-vermilion-deep">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="min-w-0">
+                    <span class="block font-medium leading-snug">{cert.title}</span>
+                    {cert.issuer && <span class="label-mono mt-2 block">{cert.issuer}</span>}
+                    <a href={cert.url} target="_blank" rel="noopener noreferrer" aria-label={`View certificate: ${cert.title} (opens in a new tab)`} class="mt-2 inline-block font-mono text-xs font-bold uppercase text-vermilion-deep underline decoration-vermilion-deep decoration-2 underline-offset-4 hover:text-ink hover:decoration-ink">View certificate ↗</a>
                   </span>
                 </li>
               ))}

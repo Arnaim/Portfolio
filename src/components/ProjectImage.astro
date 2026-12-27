@@ -10,10 +10,11 @@ interface Props {
   alt: string;
   aspect?: string; // Tailwind arbitrary aspect, e.g. 'aspect-[4/3]'
   eager?: boolean;
+  fit?: 'cover' | 'contain';
   class?: string;
 }
 
-const { src, alt, aspect = 'aspect-[4/3]', eager = false, class: className = '' } = Astro.props;
+const { src, alt, aspect = 'aspect-[4/3]', eager = false, fit = 'cover', class: className = '' } = Astro.props;
 const hasSrc = src.trim() !== '';
 ---
 
@@ -25,7 +26,7 @@ const hasSrc = src.trim() !== '';
         alt={alt}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
-        class="h-full w-full object-cover"
+        class:list={['h-full w-full', fit === 'contain' ? 'object-contain' : 'object-cover']}
         onerror="this.closest('[data-img-frame]')?.classList.add('img-failed')"
       />
     ) : null

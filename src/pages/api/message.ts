@@ -18,11 +18,19 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const hits = new Map<string, { count: number; reset: number }>();
 const RATE_LIMIT = 5;
 const WINDOW_MS = 60_000;
+const MAX_TRACKED_IPS = 5000;
+const MAX_BODY_BYTES = 64 * 1024;
 
 function rateLimited(ip: string): boolean {
   const now = Date.now();
   const entry = hits.get(ip);
   if (!entry || now > entry.reset) {
+    if (hits.size >= MAX_TRACKED_IPS) {
+      for (const [key, value] of hits) {
+        if (value.reset <= now) hits.delete(key);
+      }
+      if (hits.size >= MAX_TRACKED_IPS && !hits.has(ip)) return true;
+    }
     hits.set(ip, { count: 1, reset: now + WINDOW_MS });
     return false;
   }
@@ -42,18 +50,47 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ ok: false, error: 'Too many messages. Please try again in a minute.' }, 429);
   }
 
+  const origin = request.headers.get('origin');
+  if (origin && origin !== new URL(request.url).origin) {
+    return json({ ok: false, error: 'Cross-origin requests are not accepted.' }, 403);
+  }
+
+  const contentType = ((request.headers.get('content-type') ?? '').split(';')[0] ?? '').trim().toLowerCase();
+  if (contentType !== 'application/json' && contentType !== 'application/x-www-form-urlencoded') {
+    return json({ ok: false, error: 'Unsupported request format.' }, 415);
+  }
+  if (Number(request.headers.get('content-length')) > MAX_BODY_BYTES) {
+    return json({ ok: false, error: 'Message is too long.' }, 413);
+  }
+
   let payload: { name?: unknown; email?: unknown; message?: unknown };
   try {
-    const contentType = request.headers.get('content-type') ?? '';
-    if (contentType.includes('application/json')) {
-      payload = await request.json();
+    const reader = request.body?.getReader();
+    const decoder = new TextDecoder();
+    let bytes = 0;
+    let body = '';
+    if (reader) {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.byteLength;
+        if (bytes > MAX_BODY_BYTES) {
+          await reader.cancel().catch(() => undefined);
+          return json({ ok: false, error: 'Message is too long.' }, 413);
+        }
+        body += decoder.decode(value, { stream: true });
+      }
+      body += decoder.decode();
+    }
+    if (contentType === 'application/json') {
+      const parsed: unknown = JSON.parse(body);
+      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return json({ ok: false, error: 'Invalid request body.' }, 400);
+      }
+      payload = parsed as typeof payload;
     } else {
-      const form = await request.formData();
-      payload = {
-        name: form.get('name'),
-        email: form.get('email'),
-        message: form.get('message'),
-      };
+      const form = new URLSearchParams(body);
+      payload = { name: form.get('name'), email: form.get('email'), message: form.get('message') };
     }
   } catch {
     return json({ ok: false, error: 'Invalid request body.' }, 400);
@@ -93,7 +130,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
     if (!res.ok) {
       // Log details server-side; return a generic message to the visitor.
-      console.error(`messages write failed: ${res.status}`, await res.text().catch(() => ''));
+      console.error(`messages write failed: ${res.status}`);
       return json({ ok: false, error: 'Could not send your message right now. Please email me directly.' }, 502);
     }
 

@@ -17,9 +17,11 @@ interface Props {
   projects: Project[];
   /** Show the "View all projects" footer link. */
   withViewAll?: boolean;
+  indexMode?: boolean;
+  filtered?: boolean;
 }
 
-const { projects, withViewAll = false } = Astro.props;
+const { projects, withViewAll = false, indexMode = false, filtered = false } = Astro.props;
 
 const num = (i: number) => String(i + 1).padStart(2, '0');
 const variantOf = (i: number) => i % 3; // 0 = A, 1 = B, 2 = C
@@ -32,7 +34,7 @@ const variantOf = (i: number) => i % 3; // 0 = A, 1 = B, 2 = C
     <div class="bg-dots-ink absolute top-10 right-0 h-28 w-48 opacity-20 md:w-64"></div>
     <!-- oversized ghost index -->
     <p class="absolute top-16 right-6 hidden font-display text-mega leading-none font-black text-ink/[0.05] select-none md:block">
-      01–{String(projects.length).padStart(2, '0')}
+      {projects.length > 0 ? `01–${String(projects.length).padStart(2, '0')}` : '00'}
     </p>
     <!-- registration plus, below the heading whitespace -->
     <div class="mark-plus absolute top-[34%] left-[48%] hidden h-6 w-6 text-vermilion/50 md:block"></div>
@@ -50,19 +52,19 @@ const variantOf = (i: number) => i % 3; // 0 = A, 1 = B, 2 = C
 
   <div class="relative mb-14 flex flex-wrap items-end justify-between gap-6">
     <div>
-      <p class="label-mono">Index — Selected work</p>
+      <p class="label-mono">{indexMode ? 'Index — Browse work' : 'Index — Selected work'}</p>
       <h2 id="work-heading" class="mt-3 font-display text-huge font-black uppercase">
         Work<span aria-hidden="true" class="text-vermilion">.</span>
       </h2>
     </div>
     <p class="label-mono max-w-xs text-right">
-      {projects.length} project{projects.length === 1 ? '' : 's'}
+      {projects.length} project{projects.length === 1 ? '' : 's'}{filtered ? ' found' : ''}
     </p>
   </div>
 
   {projects.length === 0 && (
     <p class="border-2 border-dashed border-ink/40 p-10 text-center text-ink-soft">
-      Projects are being updated — check back shortly.
+      {filtered ? 'No projects match these filters. Try a different search or reset the filters.' : 'Projects are being updated — check back shortly.'}
     </p>
   )}
 
@@ -73,8 +75,9 @@ const variantOf = (i: number) => i % 3; // 0 = A, 1 = B, 2 = C
         const href = projectHref(p);
 
         const meta = (
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span class="label-mono">{p.year ?? `Nº ${num(i)}`}</span>
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-ink/20 pt-3">
+            {p.year && <span class="label-mono">{p.year}</span>}
+            {p.featured && <span class="border border-ultra bg-ultra-soft px-2 py-1 font-mono text-xs uppercase text-ultra">Featured</span>}
             {p.status && <span class="label-mono">{p.status}</span>}
             {p.techStack && p.techStack.length > 0 && (
               <span class="label-mono">{p.techStack.slice(0, 4).join(' · ')}</span>
@@ -87,7 +90,7 @@ const variantOf = (i: number) => i % 3; // 0 = A, 1 = B, 2 = C
             <p class="label-mono mb-4" aria-hidden="true">
               {num(i)} {p.category ? `— ${p.category}` : ''}
             </p>
-            <h3 class="font-display text-big font-black uppercase leading-none">
+            <h3 class="font-display text-big font-black uppercase leading-tight break-words">
               <a href={href} class="hover:text-vermilion-deep">
                 {p.title}
               </a>
@@ -113,13 +116,14 @@ const variantOf = (i: number) => i % 3; // 0 = A, 1 = B, 2 = C
         );
 
         const image = (
-          <a href={href} tabindex={-1} aria-hidden="true" class:list={['group block', variant === 1 && 'md:mt-10']}>
+          <a href={href} tabindex={-1} aria-hidden="true" class:list={['group block transition-transform duration-200 motion-safe:hover:-translate-y-1', variant === 1 && 'md:mt-10']}>
             <div class="relative">
               <ProjectImage
                 src={p.imageUrl}
                 alt=""
                 aspect={variant === 2 ? 'aspect-[16/9] md:aspect-[2/1]' : 'aspect-[4/3]'}
-                eager={i < 2}
+                eager={i === 0}
+                class="shadow-block"
               />
               <span
                 aria-hidden="true"
