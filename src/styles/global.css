@@ -115,7 +115,7 @@ body {
   background-size: 18px 18px;
 }
 
-/* Print registration mark — a plus/crosshair. Size it with h-*/w-*, color it with text-*. */
+/* Print registration mark — a plus/crosshair. Size it with height/width utilities and color it with text utilities. */
 @utility mark-plus {
   background-image:
     linear-gradient(currentColor, currentColor),
@@ -132,26 +132,51 @@ body {
    ============================================================ */
 
 .reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.6s ease,
-    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  opacity: 1;
 }
 
 .reveal.is-visible {
-  opacity: 1;
-  transform: none;
+  animation: editorial-reveal 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes editorial-reveal {
+  from { opacity: 0.78; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Keep the masthead legible at narrow mobile widths. */
+.hero-title {
+  font-size: clamp(2.5rem, 10.6vw, 9.5rem);
+}
+
+@media (min-width: 768px) {
+  .hero-title {
+    font-size: var(--text-mega);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title > span {
+    animation: masthead-enter 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .hero-title > span:nth-child(2) { animation-delay: 70ms; }
+  .hero-title > span:nth-child(3) { animation-delay: 140ms; }
+}
+
+@keyframes masthead-enter {
+  from { opacity: 0.65; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .reveal {
+  .reveal,
+  .reveal.is-visible {
     opacity: 1;
     transform: none;
-    transition: none;
+    animation: none;
   }
   .ticker-track {
     animation: none !important;
