@@ -5,62 +5,83 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectImage from '../../components/ProjectImage.astro';
-import { getProjects, getProjectBySlug, projectHref } from '../../lib/projects';
+import { getProjects, projectHref } from '../../lib/projects';
 import { SITE } from '../../types/site';
 import type { Project } from '../../types/project';
 
 export const prerender = false; // server-rendered on demand (works in dev AND with the Netlify adapter)
 
 const { slug } = Astro.params;
-let project: Project | undefined;
-
-if (slug) {
-  try {
-    project = await getProjectBySlug(slug);
-  } catch {
-    /* handled below — renders 404 */
-  }
+let all: Project[] = [];
+let loadError = false;
+try {
+  all = await getProjects();
+} catch {
+  loadError = true;
+  Astro.response.status = 503;
+  Astro.response.headers.set('Cache-Control', 'no-store');
+  Astro.response.headers.set('Retry-After', '60');
 }
 
-if (!project) {
-  // Renders the 404 page with correct HTTP status, keeping the original URL.
+// A failed data request is not a missing project.
+const project = all.find((p) => p.slug === slug);
+if (!project && !loadError) {
   return Astro.rewrite('/404');
 }
 
-const num = (projects: Project[], p: Project) => {
-  const idx = projects.findIndex((x) => x.id === p.id);
-  return idx === -1 ? '00' : String(idx + 1).padStart(2, '0');
-};
+const index = project ? all.findIndex((p) => p.id === project.id) : -1;
+const n = String(index + 1).padStart(2, '0');
+const previous = index > 0 ? all[index - 1] : undefined;
+const next = index >= 0 ? all[index + 1] : undefined;
+const stack = new Set(project?.techStack?.map((t) => t.toLowerCase()) ?? []);
+const relevance = (p: Project) =>
+  (project?.category && p.category?.toLowerCase() === project.category.toLowerCase() ? 10 : 0) +
+  (p.techStack ?? []).filter((t) => stack.has(t.toLowerCase())).length;
+const related = all.filter((p) => p.slug !== slug)
+  .sort((a, b) => relevance(b) - relevance(a)).slice(0, 3);
+const sections = [
+  { id: 'problem', label: 'The problem', show: Boolean(project?.problem) },
+  { id: 'overview', label: 'Overview', show: true },
+  { id: 'build', label: 'The build', show: Boolean(project?.solution) },
+  { id: 'features', label: 'Key features', show: Boolean(project?.features?.length) },
+  { id: 'challenges', label: 'Challenges', show: Boolean(project?.challenges?.length) },
+  { id: 'results', label: 'Results', show: Boolean(project?.results?.length) },
+  { id: 'screenshots', label: 'Screenshots', show: Boolean(project?.images?.length) },
+].filter((section) => section.show);
+const hasMeta = Boolean(project?.role || project?.year || project?.status || project?.techStack?.length || project?.githubUrl);
+const path = `/projects/${project?.slug ?? slug ?? ''}`;
 
-let all: Project[] = [];
-try {
-  all = await getProjects(); // cached — no second Firestore round-trip
-} catch {
-  /* related section simply omits itself */
-}
-const n = all.length ? num(all, project) : '00';
-const related = all.filter((p) => p.id !== project!.id).slice(0, 3);
+const title = `${project?.title ?? 'Project temporarily unavailable'} — ${SITE.name}`;
+const description = project?.description.slice(0, 155) ?? 'The project could not be loaded. Please try again shortly.';
+const heroAlt = `${project?.title ?? 'Project'} — project preview`;
 
-const title = `${project.title} — ${SITE.name}`;
-const description = project.description.slice(0, 155);
-const heroAlt = `${project.title} — project preview`;
-
-const workSchema = {
+const workSchema = project ? {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
   name: project.title,
   description: project.description,
-  url: Astro.url.toString(),
+  url: new URL(path, Astro.site ?? Astro.url).href,
   image: project.imageUrl || undefined,
   author: { '@type': 'Person', name: SITE.name, url: Astro.site?.toString() },
   creator: { '@type': 'Person', name: SITE.name },
   ...(project.githubUrl ? { codeRepository: project.githubUrl } : {}),
   ...(project.liveUrl ? { subjectOf: project.liveUrl } : {}),
   ...(project.techStack?.length ? { keywords: project.techStack.join(', ') } : {}),
-};
+} : undefined;
 ---
 
-<BaseLayout title={title} description={description} path={`/projects/${project.slug}`} ogType="article" jsonLd={[workSchema]}>
+<BaseLayout title={title} description={description} path={path} ogType="article" ogImage={project?.imageUrl || undefined} jsonLd={workSchema ? [workSchema] : []}>
+  {!project ? (
+    <section class="container-ed py-20 md:py-28">
+      <p class="label-mono">Temporary interruption — 503</p>
+      <h1 class="mt-4 font-display text-huge font-black uppercase">Project unavailable<span class="text-vermilion">.</span></h1>
+      <p class="mt-5 max-w-prose text-ink-soft">{description}</p>
+      <div class="mt-8 flex flex-wrap gap-5">
+        <a href={path} class="border-2 border-ink bg-ultra px-5 py-3 font-mono text-sm font-bold uppercase text-paper shadow-block">Try again ↗</a>
+        <a href="/projects" class="px-3 py-3 font-mono text-sm font-bold underline">All projects →</a>
+      </div>
+    </section>
+  ) : (
   <article>
     <!-- Header: editorial masthead -->
     <header class="relative overflow-hidden border-b-2 border-ink">
@@ -78,7 +99,7 @@ const workSchema = {
         </nav>
 
         <p class="label-mono">Project {n}{project.year ? ` — ${project.year}` : ''}{project.category ? ` — ${project.category}` : ''}</p>
-        <h1 class="mt-4 max-w-5xl font-display text-huge font-black uppercase">{project.title}</h1>
+        <h1 class="mt-4 max-w-5xl break-words font-display text-huge font-black uppercase">{project.title}</h1>
         <p class="mt-5 max-w-2xl text-lg text-ink-soft">{project.description}</p>
 
         {
@@ -89,7 +110,7 @@ const workSchema = {
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="border-2 border-ink bg-vermilion px-6 py-3 font-mono text-sm font-bold tracking-widest text-paper uppercase shadow-block hover:-translate-x-0.5 hover:-translate-y-0.5"
+                  class="border-2 border-ink bg-vermilion-deep px-6 py-3 font-mono text-sm font-bold tracking-widest text-paper uppercase shadow-block hover:-translate-x-0.5 hover:-translate-y-0.5"
                 >
                   Live demo ↗
                 </a>
@@ -114,7 +135,7 @@ const workSchema = {
     {
       project.imageUrl && (
         <div class="container-ed pt-12 md:pt-16">
-          <ProjectImage src={project.imageUrl} alt={heroAlt} aspect="aspect-[16/10]" eager />
+          <ProjectImage src={project.imageUrl} alt={heroAlt} aspect="aspect-[16/10]" eager fit="contain" class="shadow-block" />
         </div>
       )
     }
@@ -128,12 +149,12 @@ const workSchema = {
         <div class="mark-plus absolute bottom-[4%] left-[2%] h-6 w-6 text-ultra/50"></div>
       </div>
       <!-- Meta sidebar -->
-      <aside class="md:col-span-4">
-        <dl class="space-y-6 border-t-2 border-ink pt-6">
-          <div>
+      <aside class="relative md:col-span-4">
+        {hasMeta && <dl class="space-y-6 border-t-2 border-ink pt-6">
+          {project.role && <div>
             <dt class="label-mono">Role</dt>
-            <dd class="mt-1 font-display text-lg font-bold">{project.role ?? 'Design & development'}</dd>
-          </div>
+            <dd class="mt-1 font-display text-lg font-bold">{project.role}</dd>
+          </div>}
           {
             project.year && (
               <div>
@@ -174,23 +195,35 @@ const workSchema = {
               </div>
             )
           }
-        </dl>
+        </dl>}
+        {sections.length > 1 && (
+          <nav aria-label="Case study sections" class="mt-8 border-2 border-ink bg-paper-deep p-5">
+            <p class="label-mono mb-4">In this case study</p>
+            <ol class="space-y-2">
+              {sections.map((section, i) => (
+                <li><a href={`#${section.id}`} class="flex gap-3 py-1 text-sm font-bold hover:text-vermilion-deep">
+                  <span class="font-mono text-ultra" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{section.label}
+                </a></li>
+              ))}
+            </ol>
+          </nav>
+        )}
       </aside>
 
       <!-- Narrative -->
       <div class="md:col-span-8">
         {
           project.problem && (
-            <section class="mb-12">
+            <section id="problem" class="mb-12 scroll-mt-24 border-t border-ink/20 pt-6">
               <h2 class="font-display text-big font-black uppercase">
                 The problem<span class="text-vermilion" aria-hidden="true">.</span>
               </h2>
-              <p class="mt-4 max-w-prose text-lg text-ink-soft">{project.problem}</p>
+              <p class="mt-4 max-w-prose whitespace-pre-line text-lg text-ink-soft">{project.problem}</p>
             </section>
           )
         }
 
-        <section class="mb-12">
+        <section id="overview" class="mb-12 scroll-mt-24 border-t border-ink/20 pt-6">
           <h2 class="font-display text-big font-black uppercase">
             Overview<span class="text-vermilion" aria-hidden="true">.</span>
           </h2>
@@ -199,7 +232,7 @@ const workSchema = {
 
         {
           project.solution && (
-            <section class="mb-12">
+            <section id="build" class="mb-12 scroll-mt-24 border-t border-ink/20 pt-6">
               <h2 class="font-display text-big font-black uppercase">
                 The build<span class="text-vermilion" aria-hidden="true">.</span>
               </h2>
@@ -210,7 +243,7 @@ const workSchema = {
 
         {
           project.features && project.features.length > 0 && (
-            <section class="mb-12">
+            <section id="features" class="mb-12 scroll-mt-24 border-t border-ink/20 pt-6">
               <h2 class="font-display text-big font-black uppercase">
                 Key features<span class="text-vermilion" aria-hidden="true">.</span>
               </h2>
@@ -228,7 +261,7 @@ const workSchema = {
 
         {
           project.challenges && project.challenges.length > 0 && (
-            <section class="mb-12">
+            <section id="challenges" class="mb-12 scroll-mt-24 border-t border-ink/20 pt-6">
               <h2 class="font-display text-big font-black uppercase">
                 Challenges<span class="text-vermilion" aria-hidden="true">.</span>
               </h2>
@@ -243,7 +276,7 @@ const workSchema = {
 
         {
           project.results && project.results.length > 0 && (
-            <section class="mb-12">
+            <section id="results" class="mb-12 scroll-mt-24 border-t border-ink/20 pt-6">
               <h2 class="font-display text-big font-black uppercase">
                 Results<span class="text-vermilion" aria-hidden="true">.</span>
               </h2>
@@ -261,16 +294,36 @@ const workSchema = {
     <!-- Gallery (only real screenshots — no fake galleries) -->
     {
       project.images && project.images.length > 0 && (
-        <section aria-label="Screenshots" class="border-y-2 border-ink bg-paper-deep/50">
-          <div class="container-ed grid gap-8 py-14 sm:grid-cols-2">
-            {project.images.map((img, i) => (
-              <ProjectImage src={img} alt={`${project!.title} screenshot ${i + 1}`} aspect="aspect-[4/3]" />
-            ))}
+        <section id="screenshots" aria-labelledby="screenshots-heading" class="scroll-mt-24 border-y-2 border-ink bg-paper-deep/50">
+          <div class="container-ed py-14">
+            <p class="label-mono">Visual documentation</p>
+            <h2 id="screenshots-heading" class="mt-3 font-display text-big font-black uppercase">Screenshots<span class="text-vermilion">.</span></h2>
+            <div class="mt-8 grid gap-8 sm:grid-cols-2">
+              {project.images.map((img, i) => (
+                <div>
+                  <ProjectImage src={img} alt={`${project.title} screenshot ${i + 1}`} aspect="aspect-[4/3]" fit="contain" />
+                  <p class="label-mono mt-3">Fig. {String(i + 1).padStart(2, '0')}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )
     }
 
+    <!-- Adjacent projects in the editorial index -->
+    {(previous || next) && (
+      <nav aria-label="Project sequence" class="container-ed grid gap-5 border-t-2 border-ink py-10 sm:grid-cols-2">
+        {previous && <a href={projectHref(previous)} class="border-2 border-ink bg-paper p-5 hover:bg-ultra-soft">
+          <p class="label-mono">← Previous project</p>
+          <p class="mt-2 break-words font-display text-xl font-black uppercase">{previous.title}</p>
+        </a>}
+        {next && <a href={projectHref(next)} class="border-2 border-ink bg-paper p-5 hover:bg-ultra-soft sm:col-start-2 sm:text-right">
+          <p class="label-mono">Next project →</p>
+          <p class="mt-2 break-words font-display text-xl font-black uppercase">{next.title}</p>
+        </a>}
+      </nav>
+    )}
     <!-- Related projects -->
     {
       related.length > 0 && (
@@ -291,4 +344,5 @@ const workSchema = {
       )
     }
   </article>
+  )}
 </BaseLayout>
