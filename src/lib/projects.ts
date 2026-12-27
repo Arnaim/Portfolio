@@ -40,7 +40,7 @@ function normalize(raw: Record<string, unknown>, id: string, createTime: string)
     techStack: asStringArray(raw.techStack),
     category: asString(raw.category),
     featured: typeof raw.featured === 'boolean' ? raw.featured : undefined,
-    order: typeof raw.order === 'number' ? raw.order : undefined,
+    order: typeof raw.order === 'number' && Number.isFinite(raw.order) ? raw.order : undefined,
     year: asString(raw.year),
     status: asString(raw.status),
     role: asString(raw.role),
@@ -69,17 +69,14 @@ export async function getProjects(): Promise<Project[]> {
   const projects = docs.map((d) => normalize(d.fields, d.id, d.createTime));
 
   return projects.sort((a, b) => {
-    if (a.order !== undefined && b.order !== undefined && a.order !== b.order) {
-      return a.order - b.order;
-    }
-    if (a.order !== undefined) return -1;
-    if (b.order !== undefined) return 1;
-    if (a.featured !== undefined && b.featured !== undefined && a.featured !== b.featured) {
-      return a.featured ? -1 : 1;
-    }
-    if (a.featured !== undefined) return a.featured ? -1 : 1;
-    if (b.featured !== undefined) return b.featured ? 1 : -1;
-    return b.createdAt.localeCompare(a.createdAt);
+    const orderA = a.order ?? Infinity;
+    const orderB = b.order ?? Infinity;
+    if (orderA !== orderB) return orderA < orderB ? -1 : 1;
+
+    const featuredDifference = Number(b.featured === true) - Number(a.featured === true);
+    if (featuredDifference !== 0) return featuredDifference;
+
+    return b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id);
   });
 }
 
