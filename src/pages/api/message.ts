@@ -55,7 +55,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ ok: false, error: 'Cross-origin requests are not accepted.' }, 403);
   }
 
-  const contentType = (request.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+  const contentType = ((request.headers.get('content-type') ?? '').split(';')[0] ?? '').trim().toLowerCase();
   if (contentType !== 'application/json' && contentType !== 'application/x-www-form-urlencoded') {
     return json({ ok: false, error: 'Unsupported request format.' }, 415);
   }
